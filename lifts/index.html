@@ -135,7 +135,17 @@ section.block{margin-top:18px}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vcap{font-size:11.5px;color:var(--muted);margin:0}
 .ctl{display:grid;gap:10px}
-.row.collapsed .cue,.row.collapsed .ctl{display:none}
+.row.collapsed .cue,.row.collapsed .ctl,.row.collapsed .sh{display:none}
+.lab{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--tape);margin-right:6px}
+.sh{background:var(--tape-soft);border-radius:10px;padding:8px 11px;display:grid;gap:3px}
+.sh .label{color:var(--tape)}
+.sh ul{margin:0;padding-left:17px;display:grid;gap:3px;font-size:13.5px}
+.every summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.every summary::-webkit-details-marker{display:none}
+.every summary h2{font-size:22px;font-weight:700;text-transform:uppercase}
+.every summary h2::after{content:" ▾";font-size:16px;color:var(--muted)}
+.every:not([open]) summary h2::after{content:" ▸"}
+.every:not([open]) summary{margin-bottom:0}
 
 /* shoulder check */
 .sc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:16px}
@@ -242,7 +252,8 @@ nav.tabs .in{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%
 // sets: a number, or [week1, week2, week3, week4]; 0 = not this week.
 // step: weight +/- increment in lb; w:false = bodyweight / no weight field.
 const X=(k,n,sets,reps,cue,o={})=>Object.assign({k,n,sets,reps,cue,w:true,step:5},o);
-const SESSIONS=[
+// The A–F rotation used through Nov 29. Kept only so older log entries still show their exercises.
+const LEGACY=[
  {code:'A',short:'Back hvy',name:'Back (heavy) + biceps',time:'65 min',load:'Moderate',ex:[
   X('csrow','Chest-supported DB row, neutral grip',[4,4,4,2],'5–7','Top lift. Heavy is fine here: rows train the weak mid-trap. Elbows to the hips, not the ears. 2–3 min rest.'),
   X('cablerow','Seated cable row, neutral handle',[3,3,3,2],'6–8','Shoulder blades back and down first, then pull to the lower ribs.'),
@@ -298,7 +309,10 @@ const SESSIONS=[
   X('lunge','Reverse lunge, DB at chest',[2,2,2,1],'8 / side','Short step; moderate dumbbell.')]}
 ];
 const ALT={
- floor:X('floor','DB floor press, neutral grip',0,'8–10','The floor limits the range. Elbows pause on the floor.'),
+ floor:X('floor','DB floor press, neutral grip',0,'8–10','The floor limits the range. Elbows pause on the floor.',{sh:'press'}),
+ chestpressA:X('chestpress','Machine chest press',0,'8','Handles at mid-chest.',{step:10,sh:'press'}),
+ incmachine:X('incmachine','Incline machine press',0,'8–10','Handles at upper chest.',{step:10,sh:'press'}),
+ sllat:X('sllat','Side-lying DB lateral raise',0,'15 / side','Use 5–8 lb.',{start:5,step:2.5,sh:'raise'}),
  hammer:X('hammer','DB hammer curl',0,'10–12','Neutral grip takes the biceps tendon out of it.',{step:2.5}),
  pup:X('pup','Push-up plus, hands on a bench',0,'10–12','Push the floor away at the top.',{w:false}),
  pronet:X('pronet','Prone T raise, thumbs up',0,'12–15','Mid-trap, not upper.',{step:1}),
@@ -309,10 +323,102 @@ const ALT={
  rope:X('rope','Rope triceps pushdown',0,'12','Elbows at the sides.'),
  cablerow:X('cablerow','Seated cable row, neutral handle',0,'10','Pull to the lower ribs.'),
  dbbench:X('dbbench','Flat DB bench, neutral grip',0,'8–10','Dumbbells stop an inch above the chest.',{start:40,step:5}),
- cablepress:X('cablepress','Standing single-arm cable chest press',0,'12 / side','Handle at mid-chest, neutral grip.',{start:30,step:5})
+ cablepress:X('cablepress','Single-arm cable press',0,'12 / side','Handle at mid-chest, neutral grip.',{start:30,step:5,sh:'press'})
 };
-const ALTS={bbbench:'dbbench',incdb:'dbbench',landmine:'cablepress',dbbench:'floor',chestpress:'floor',pecdeck:'cablepress',hilofly:'pup',ezcurl:'hammer',cablecurl:'ropeham',facepull:'pronet',kneelpull:'sapd',inv:'mrow',barpushdown:'rope',csrow:'cablerow'};
-const ROTATION=['A','B','C','D','E','F'];
+const ALTS={bbbench:'chestpressA',incdb:'incmachine',lincbb:'incmachine',latraise:'sllat',landmine:'cablepress',dbbench:'floor',chestpress:'floor',hilofly:'pup',ezcurl:'hammer',cablecurl:'ropeham',facepull:'pronet',kneelpull:'sapd',inv:'mrow',barpushdown:'rope',csrow:'cablerow'};
+/* ---- shoulder reminders (from the Nov 30 PT/rehab notes) ---- */
+const PLAN_WEEK='Week of Nov 30';
+const EVERY=[
+ 'Before each set, set your shoulder blades back and down. Your right blade tends to drift out, so check it first.',
+ 'Keep your neck neutral and your upper traps relaxed, without shrugging.',
+ 'Right side goes first and sets the reps. The left stops there.',
+ 'Stop if the thumb or finger tingling comes back. Pinching or a deep ache means switch to the alternate exercise or the fallback weight. Ordinary muscle burn is fine.'];
+const BLADES='Start every rep by pulling your shoulder blades down and back before your arms bend.';
+const PRESS=['Tuck your elbows to about 45°, not flared.','Shoulder blades stay pinned to the bench. Don’t let them roll forward at the top.'];
+const SH={
+ press:PRESS,
+ bench:PRESS.concat('Lower to mid-chest under control, and stop just short of a deep bottom if it pinches.'),
+ incline:PRESS.concat('Low incline only, 15–30°.'),
+ pup:['Push all the way through at the top. That’s your serratus work.'],
+ fly:['Keep a soft bend in the elbows and stop when your hands are in line with your chest. Don’t stretch deep behind it.','Go light and slow. These are for the asymmetry, not for heavy weight.'],
+ pulldown:[BLADES,'Neutral grip, pull to the upper chest, never behind your neck, and no hard yank at the top.'],
+ pull:[BLADES],
+ row:[BLADES,'Pull your elbow toward your hip without shrugging.','If your low back or neck is tired, use the chest-supported row instead.'],
+ rowcs:[BLADES,'Pull your elbow toward your hip without shrugging.'],
+ landmine:['Kneel with your glutes squeezed and your ribs down.','Press up and forward along the bar’s path. Don’t lean back or finish overhead.'],
+ raise:['Stop at shoulder height. Lead with your elbows and keep your thumbs neutral or slightly up.','Use light weight with no swinging. These build the traps your PT flagged.'],
+ pushdown:['Elbows pinned at your sides and shoulders down.','No reverse-grip single-arm pushdowns.'],
+ curl:['Keep your shoulders back. Don’t let the front of the shoulder roll forward.'],
+ inccurl:['Keep your shoulders back against the bench, and don’t let the front of the shoulder roll forward.'],
+ rdl:['Hold the dumbbells with your shoulders packed. Don’t let them hang and pull your shoulders forward.']
+};
+const OFFLIMITS=['Overhead pressing. The half-kneeling landmine press is the only shoulder press.','Upright rows and high rows.','Squats and hack squats, so nothing goes on your back.','Anything behind the neck.'];
+const WALK=()=>X('walk','Incline walk',1,'15 min','Every day ends here.',{w:false});
+const PUP=()=>X('pup','Warm-up: push-up plus',2,'12','Easy, not a work set.',{w:false,sh:'pup'});
+const PRONET=()=>X('pronet','Warm-up: prone T raise',2,'10','Easy. Mid-trap, not upper.',{step:1});
+// This week's plan: one session per weekday, Mon–Sat, Sunday off.
+const SESSIONS=[
+ {code:'MON',day:1,short:'Chest back',name:'Chest + back',time:'75 min',load:'Moderate',note:'Supersets like your old day 1: do A1 then A2, and that’s one round. Warm-up is easy, about 5 minutes.',ex:[
+  PUP(),PRONET(),
+  X('bbbench','Flat barbell bench',4,'6–8','Add 5 lb once all 4 sets hit 8. Pinchy at the bottom: DB floor press instead.',{lab:'A1',start:135,fb:110,sh:'bench'}),
+  X('latpd','Neutral-grip lat pulldown',4,'10','Stop with 2 reps left in the tank.',{lab:'A2',sh:'pulldown'}),
+  X('incdb','Low-incline DB press, 15–30°',3,'8–10','Right arm sets the reps and the left stops there. Estimated weight: log what you actually hit.',{lab:'B1',start:40,fb:30,sh:'incline'}),
+  X('dbrow','Single-arm DB row',3,'10 / side','Right first, then the left matches.',{lab:'B2',start:60,sh:'row'}),
+  X('flywu','Warm-up cable fly, light',1,'R 12 · L 8','Right 12, left 8.',{step:2.5,vid:'cablefly',sh:'fly'}),
+  X('safly','Single-arm cable fly',3,'12 / side','Right first, then the left matches.',{lab:'C1',step:2.5,vid:'cablefly',sh:'fly'}),
+  X('kpullsa','Half-kneeling single-arm cable pulldown',3,'12 / side','Right first.',{lab:'C2',vid:'kneelpull',sh:'pulldown'}),
+  X('cablerow','Seated cable row, neutral grip',3,'10','Pull to the lower ribs.',{lab:'D',start:65,sh:'row'}),
+  X('cablepressR','Finisher: right-only cable press',2,'15','Right arm only, light.',{start:20,vid:'cablepress',sh:'press'}),
+  WALK()]},
+ {code:'TUE',day:2,short:'Legs shldr',name:'Legs + shoulders',time:'65 min',load:'Light',ex:[
+  X('lpress','Leg press',4,'10','',{start:220,step:10}),
+  X('dbrdl','DB Romanian deadlift',3,'10','Estimated weight: log what you actually use.',{start:40,sh:'rdl'}),
+  X('thrust','Hip thrust',3,'10','Hands only steady the bar.',{start:135,step:10}),
+  X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70}),
+  X('legext','Leg extension',3,'12','',{start:80}),
+  X('landmine','Half-kneeling landmine press',3,'10 / side','Right side first. Start with a 25 lb plate; the fallback is a 10 lb plate.',{start:25,fb:10,sh:'landmine'}),
+  X('latraise','Cable lateral raise',3,'15 / side','Estimated weight. Right side first.',{start:10,step:2.5,sh:'raise'}),
+  X('revpec','Reverse pec deck',3,'15','',{sh:'raise'}),
+  WALK()]},
+ {code:'WED',day:3,short:'Back chest',name:'Back + some chest',time:'65 min',load:'Moderate',ex:[
+  X('mrow','Chest-supported row machine',4,'10','Chest stays on the pad.',{sh:'rowcs'}),
+  X('sacr','Single-arm cable row',3,'12 / side','Right side first.',{start:35,sh:'row'}),
+  X('latpd','Neutral-grip lat pulldown',3,'10','',{sh:'pulldown'}),
+  X('sapd','Straight-arm cable pulldown',3,'12','Blade drops into the back pocket.',{sh:'pull'}),
+  X('chestpress','Machine chest press',3,'10','Fallback is about 20% lighter.',{light:true,step:10,sh:'press'}),
+  X('cablepressR','Right-only cable press',2,'15','Right arm only, light.',{start:20,vid:'cablepress',sh:'press'}),
+  X('hammer','DB hammer curl',3,'10','Elbows pinned.',{start:30,step:2.5,sh:'curl'}),
+  WALK()]},
+ {code:'THU',day:4,short:'Arms shldr',name:'Arms + some shoulders',time:'60 min',load:'Light',ex:[
+  X('incurl','Incline-bench DB curl',4,'10','Superset with A2.',{lab:'A1',start:30,fb:25,step:2.5,sh:'inccurl'}),
+  X('rope','Rope pushdown',4,'12','Spread the rope at the bottom.',{lab:'A2',start:55,fb:45,sh:'pushdown'}),
+  X('sacurl','Single-arm cable curl',3,'12 / side','Right first. Superset with B2.',{lab:'B1',step:2.5,sh:'curl'}),
+  X('cablekick','Single-arm cable kickback',3,'12 / side','Right first.',{lab:'B2',step:2.5}),
+  X('hammer','DB hammer curl',3,'10','Elbows pinned.',{start:30,step:2.5,sh:'curl'}),
+  X('landmine','Half-kneeling landmine press',3,'10 / side','Right side first.',{start:25,fb:10,sh:'landmine'}),
+  X('revpec','Reverse pec deck',3,'15','',{sh:'raise'}),
+  WALK()]},
+ {code:'FRI',day:5,short:'Legs arms',name:'Lighter legs + arms and shoulders',time:'60 min',load:'Light',ex:[
+  X('lpress','Leg press',3,'12','',{start:220,step:10}),
+  X('thrust','Hip thrust',3,'10','Hands only steady the bar.',{start:135,step:10}),
+  X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70}),
+  X('legext','Leg extension',3,'12','',{start:80}),
+  X('preacher','Machine preacher curl',3,'12','',{sh:'curl'}),
+  X('rope','Rope pushdown',3,'12','',{start:55,sh:'pushdown'}),
+  X('latraise','Cable lateral raise',3,'15 / side','Estimated weight. Right side first.',{start:10,step:2.5,sh:'raise'}),
+  WALK()]},
+ {code:'SAT',day:6,short:'Chest',name:'Chest',time:'60 min',load:'Moderate',ex:[
+  PUP(),PRONET(),
+  X('lincbb','Low-incline barbell bench',4,'8','Estimated weight: log what you actually hit.',{start:105,fb:95,sh:'incline'}),
+  X('chestpress','Machine chest press',3,'10','Fallback is about 20% lighter.',{light:true,step:10,sh:'press'}),
+  X('flywu','Warm-up cable fly, light',1,'R 12 · L 8','Right 12, left 8.',{step:2.5,vid:'cablefly',sh:'fly'}),
+  X('safly','Single-arm cable fly',3,'12 / side','Right first, then the left matches.',{step:2.5,vid:'cablefly',sh:'fly'}),
+  X('pecdeck','Pec deck',2,'15','',{step:10,sh:'fly'}),
+  X('cablepressR','Right-only cable press',2,'15','Right arm only, light.',{start:20,vid:'cablepress',sh:'press'}),
+  WALK()]}
+];
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const ROTATION=SESSIONS.map(s=>s.code);
 const WEEKS={
  1:{rir:'2 reps left',back:'Everything at 2 reps left to set new baselines from your last logged weights.',arms:'2 reps left.',legs:'2 reps left.'},
  2:{rir:'Push 2 · rest 1',back:'Rows go to 1 rep left. Add 5 lb when every set hits the top of the range.',arms:'Pushdowns and hammer curls to 1 rep left. Palms-up curls stay at 2.',legs:'1 rep left. Add 10–20 lb at the top of the range.'},
@@ -320,10 +426,10 @@ const WEEKS={
  4:{rir:'Deload · 3 left',back:'Half the sets at week-2 weights, 3 reps left. Next block starts from week 3’s loads.',arms:'Half the sets.',legs:'Half the sets.'}
 };
 const WHERE=['Front','Top / side','Back','Neck','Down the arm'];
-const VID={"csrow": {"id": "f0bFCVXB8hc", "t": "Chest Supported DB Row", "c": "Travis Tarrant"}, "cablerow": {"id": "XaHV_8Nbyug", "t": "Seated Close Grip Cable Row", "c": "Team Evolve"}, "dbrow": {"id": "8iMJWCAIV78", "t": "One-Arm Dumbbell Row", "c": "Mind Pump TV"}, "sapd": {"id": "wcVDItawocI", "t": "Straight Arm Pulldown", "c": "Bodybuilding.com"}, "pronet": {"id": "J-TvvTbMkkY", "t": "Prone T Raise", "c": "Alpha Coach"}, "hammer": {"id": "CFBZ4jN1CMI", "t": "Dumbbell Hammer Curl", "c": "NASM"}, "cablecurl": {"id": "OsQupgowb00", "t": "Standing Biceps Cable Curl", "c": "Fitness Arabia"}, "goblet": {"id": "JO7D6GJ98wY", "t": "Goblet Squat", "c": "Jack Hanrahan Fitness"}, "bss": {"id": "-IpkZv8tZYM", "t": "DB Bulgarian Split Squat", "c": "Horton Barbell"}, "legext": {"id": "xAUvXdHu1sI", "t": "Leg Extension", "c": "Tim Bullici"}, "pallof": {"id": "Te5VAYXy0wQ", "t": "Pallof Press", "c": "MuscleWiki"}, "rope": {"id": "K--j4Qh9d2s", "t": "Rope Triceps Pushdown", "c": "Germain Craddock's EVA"}, "kick": {"id": "ShCYaoHmWmk", "t": "Dumbbell Kickback", "c": "LivestrongWoman"}, "revcurl": {"id": "aIrvcBlNHBA", "t": "EZ Bar Reverse Curl", "c": "FITASTIC"}, "thrust": {"id": "eutQE64svRE", "t": "Barbell Hip Thrust", "c": "Ben Yanes"}, "lcurl": {"id": "SbSNUXPRkc8", "t": "Lying Leg Curl", "c": "PureGym"}, "mrow": {"id": "QpLTp2AJ_cI", "t": "Machine Chest Supported Row", "c": "Fox Body Fitness"}, "inv": {"id": "hXTc1mDnZCw", "t": "Inverted Row", "c": "BarBend"}, "sacr": {"id": "NwyhyKyFgf4", "t": "Single Arm Seated Cable Row", "c": "Rob Riches"}, "pup": {"id": "RR5xJ1mXEV4", "t": "Push-Up Plus", "c": "Matthew Stevens"}, "floor": {"id": "T0Y3OBF1bNI", "t": "Dumbbell Floor Press", "c": "PureGym"}, "rgpd": {"id": "byN9-8JOKD0", "t": "Single Arm Reverse Grip Pushdown", "c": "SET FOR SET"}, "lpress": {"id": "uRFWe2nOUjg", "t": "Leg Press", "c": "Tim Bullici"}, "lunge": {"id": "MpfeGnBFEo8", "t": "Dumbbell Reverse Lunge", "c": "IronmasterPro"}, "slcurl": {"id": "Z5pRnXaCjpM", "t": "Seated Leg Curl", "c": "Hammer Fitness"}, "walk": {"id": "Ii71nAaRc_8", "t": "Incline Treadmill Walking", "c": "Team Evolve"}, "backext": {"id": "OMb1VFQK9Tk", "t": "45 Degree Hip Extension", "c": "Physique Development"}, "sler": {"id": "20v3G-odF5c", "t": "Sidelying Shoulder External Rotation", "c": "Release Physical Therapy"}, "proneext": {"id": "KvY2S9UdDY0", "t": "Prone Shoulder Extensions", "c": "Myokinetix Physical Therapy"}, "hipabd": {"id": "TKtB6RWTTNc", "t": "Machine Hip Abduction", "c": "Ryan Treadaway"}, "cablecrunch": {"id": "jBtiDLz0y7s", "t": "Kneeling Cable Rope Crunch", "c": "Sean Nalewanyj"}, "ropeham": {"id": "PslvRTdHJHY", "t": "Rope Cable Hammer Curls", "c": "Jeremy Reid"}, "facepull": {"id": "0Po47vvj9g4", "t": "Cable Face Pulls", "c": "PureGym"}, "chestpress": {"id": "n8TOta_pfr4", "t": "Chest Press Machine", "c": "LIVESTRONG"}, "cablefly": {"id": "M1N804yWA-8", "t": "Low Cable Chest Fly", "c": "ScottHermanFitness"}, "kneelpull": {"id": "VIJPZ8m0EDM", "t": "Kneeling Lat Pulldowns", "c": "PureGym"}, "ezcurl": {"id": "tJIFTI9wZOw", "t": "EZ Bar Curl", "c": "Renaissance Periodization"}, "dbbench": {"id": "WLTU1j7Ur8M", "t": "Dumbbell Bench Press", "c": "BarBend"}, "cgpushup": {"id": "XtU2VQVuLYs", "t": "Diamond Push Up", "c": "Marcus Filly"}, "pullthrough": {"id": "KxFMmGPoYpY", "t": "Cable Pull Through", "c": "Mitch Coleman"}, "barpushdown": {"id": "2-LAMcpzODU", "t": "Tricep Pushdown", "c": "ScottHermanFitness"}, "sllpress": {"id": "atkrHWTu4Vk", "t": "Single Leg Press", "c": "Chris Byrd"}, "cablepress": {"id": "RaNrQRI9MFI", "t": "Split Stance Single Arm Cable Chest Press", "c": "Functional Effect Fitness"}, "bbbench": {"id": "CjHIKDQ4RQo", "t": "Barbell Bench Press", "c": "PureGym"}, "incdb": {"id": "oZVCBM9f8Eo", "t": "Dumbbell Incline Press", "c": "PureGym"}, "landmine": {"id": "_ArzG9qz-yM", "t": "Half-Kneeling 1-arm Landmine Press", "c": "Eric Cressey"}, "pecdeck": {"id": "eGjt4lk6g34", "t": "Chest Fly Machine", "c": "PureGym"}, "hilofly": {"id": "hhruLxo9yZU", "t": "High to Low Cable Fly", "c": "PureGym"}};
-const NAMES={};SESSIONS.forEach(s=>s.ex.forEach(e=>{if(!NAMES[e.k])NAMES[e.k]=e.n}));
+const VID={"csrow": {"id": "f0bFCVXB8hc", "t": "Chest Supported DB Row", "c": "Travis Tarrant"}, "cablerow": {"id": "XaHV_8Nbyug", "t": "Seated Close Grip Cable Row", "c": "Team Evolve"}, "dbrow": {"id": "8iMJWCAIV78", "t": "One-Arm Dumbbell Row", "c": "Mind Pump TV"}, "sapd": {"id": "wcVDItawocI", "t": "Straight Arm Pulldown", "c": "Bodybuilding.com"}, "pronet": {"id": "J-TvvTbMkkY", "t": "Prone T Raise", "c": "Alpha Coach"}, "hammer": {"id": "CFBZ4jN1CMI", "t": "Dumbbell Hammer Curl", "c": "NASM"}, "cablecurl": {"id": "OsQupgowb00", "t": "Standing Biceps Cable Curl", "c": "Fitness Arabia"}, "goblet": {"id": "JO7D6GJ98wY", "t": "Goblet Squat", "c": "Jack Hanrahan Fitness"}, "bss": {"id": "-IpkZv8tZYM", "t": "DB Bulgarian Split Squat", "c": "Horton Barbell"}, "legext": {"id": "xAUvXdHu1sI", "t": "Leg Extension", "c": "Tim Bullici"}, "pallof": {"id": "Te5VAYXy0wQ", "t": "Pallof Press", "c": "MuscleWiki"}, "rope": {"id": "K--j4Qh9d2s", "t": "Rope Triceps Pushdown", "c": "Germain Craddock's EVA"}, "kick": {"id": "ShCYaoHmWmk", "t": "Dumbbell Kickback", "c": "LivestrongWoman"}, "revcurl": {"id": "aIrvcBlNHBA", "t": "EZ Bar Reverse Curl", "c": "FITASTIC"}, "thrust": {"id": "eutQE64svRE", "t": "Barbell Hip Thrust", "c": "Ben Yanes"}, "lcurl": {"id": "SbSNUXPRkc8", "t": "Lying Leg Curl", "c": "PureGym"}, "mrow": {"id": "QpLTp2AJ_cI", "t": "Machine Chest Supported Row", "c": "Fox Body Fitness"}, "inv": {"id": "hXTc1mDnZCw", "t": "Inverted Row", "c": "BarBend"}, "sacr": {"id": "NwyhyKyFgf4", "t": "Single Arm Seated Cable Row", "c": "Rob Riches"}, "pup": {"id": "RR5xJ1mXEV4", "t": "Push-Up Plus", "c": "Matthew Stevens"}, "floor": {"id": "T0Y3OBF1bNI", "t": "Dumbbell Floor Press", "c": "PureGym"}, "rgpd": {"id": "byN9-8JOKD0", "t": "Single Arm Reverse Grip Pushdown", "c": "SET FOR SET"}, "lpress": {"id": "uRFWe2nOUjg", "t": "Leg Press", "c": "Tim Bullici"}, "lunge": {"id": "MpfeGnBFEo8", "t": "Dumbbell Reverse Lunge", "c": "IronmasterPro"}, "slcurl": {"id": "Z5pRnXaCjpM", "t": "Seated Leg Curl", "c": "Hammer Fitness"}, "walk": {"id": "Ii71nAaRc_8", "t": "Incline Treadmill Walking", "c": "Team Evolve"}, "backext": {"id": "OMb1VFQK9Tk", "t": "45 Degree Hip Extension", "c": "Physique Development"}, "sler": {"id": "20v3G-odF5c", "t": "Sidelying Shoulder External Rotation", "c": "Release Physical Therapy"}, "proneext": {"id": "KvY2S9UdDY0", "t": "Prone Shoulder Extensions", "c": "Myokinetix Physical Therapy"}, "hipabd": {"id": "TKtB6RWTTNc", "t": "Machine Hip Abduction", "c": "Ryan Treadaway"}, "cablecrunch": {"id": "jBtiDLz0y7s", "t": "Kneeling Cable Rope Crunch", "c": "Sean Nalewanyj"}, "ropeham": {"id": "PslvRTdHJHY", "t": "Rope Cable Hammer Curls", "c": "Jeremy Reid"}, "facepull": {"id": "0Po47vvj9g4", "t": "Cable Face Pulls", "c": "PureGym"}, "chestpress": {"id": "n8TOta_pfr4", "t": "Chest Press Machine", "c": "LIVESTRONG"}, "cablefly": {"id": "M1N804yWA-8", "t": "Low Cable Chest Fly", "c": "ScottHermanFitness"}, "kneelpull": {"id": "VIJPZ8m0EDM", "t": "Kneeling Lat Pulldowns", "c": "PureGym"}, "ezcurl": {"id": "tJIFTI9wZOw", "t": "EZ Bar Curl", "c": "Renaissance Periodization"}, "dbbench": {"id": "WLTU1j7Ur8M", "t": "Dumbbell Bench Press", "c": "BarBend"}, "cgpushup": {"id": "XtU2VQVuLYs", "t": "Diamond Push Up", "c": "Marcus Filly"}, "pullthrough": {"id": "KxFMmGPoYpY", "t": "Cable Pull Through", "c": "Mitch Coleman"}, "barpushdown": {"id": "2-LAMcpzODU", "t": "Tricep Pushdown", "c": "ScottHermanFitness"}, "sllpress": {"id": "atkrHWTu4Vk", "t": "Single Leg Press", "c": "Chris Byrd"}, "cablepress": {"id": "RaNrQRI9MFI", "t": "Split Stance Single Arm Cable Chest Press", "c": "Functional Effect Fitness"}, "bbbench": {"id": "CjHIKDQ4RQo", "t": "Barbell Bench Press", "c": "PureGym"}, "incdb": {"id": "oZVCBM9f8Eo", "t": "Dumbbell Incline Press", "c": "PureGym"}, "landmine": {"id": "_ArzG9qz-yM", "t": "Half-Kneeling 1-arm Landmine Press", "c": "Eric Cressey"}, "pecdeck": {"id": "eGjt4lk6g34", "t": "Chest Fly Machine", "c": "PureGym"}, "hilofly": {"id": "hhruLxo9yZU", "t": "High to Low Cable Fly", "c": "PureGym"}, "latpd": {"id": "ywhh5jbw1PI", "t": "Neutral Grip Lat Pulldown Tutorial", "c": ""}, "dbrdl": {"id": "3USggQXRw_U", "t": "How to Do the Dumbbell Romanian Deadlift", "c": ""}, "latraise": {"id": "epjuphvl0is", "t": "How To Do A Single Arm Cable Lateral Raise", "c": ""}, "revpec": {"id": "8iB5-YKcS3g", "t": "Seated Reverse Fly Machine: How To", "c": ""}, "incurl": {"id": "PAnypqTfEuU", "t": "How To Do The Incline Dumbbell Curl Correctly", "c": ""}, "preacher": {"id": "to3m8zws1n8", "t": "Machine Bicep Preacher Curl: How To", "c": ""}, "cablekick": {"id": "O7iLA1LgZHA", "t": "How to Do the Single-Arm Cable Kickback", "c": ""}, "lincbb": {"id": "v28wRJCbS_s", "t": "Low Incline Barbell Bench Press", "c": ""}, "sacurl": {"id": "N_jrUKGCMKE", "t": "Single Arm Cable Curl", "c": ""}, "sllat": {"id": "XEKXovy2m7o", "t": "Side Lying Lateral Raise Exercise", "c": ""}, "incmachine": {"id": "LiDArz1R2NU", "t": "Incline Machine Chest Press", "c": ""}};
+const NAMES={};SESSIONS.concat(LEGACY).forEach(s=>s.ex.forEach(e=>{if(!NAMES[e.k])NAMES[e.k]=e.n}));
 Object.values(ALT).forEach(e=>{if(!NAMES[e.k])NAMES[e.k]=e.n});
-const sesBy=c=>SESSIONS.find(s=>s.code===c)||{code:c,short:c,name:c==='W'?'Zone 2 walk':'Retired session',time:'',load:'None',ex:[]};
+const sesBy=c=>SESSIONS.find(s=>s.code===c)||LEGACY.find(s=>s.code===c)||{code:c,short:c,name:c==='W'?'Zone 2 walk':'Retired session',time:'',load:'None',ex:[]};
 const setsFor=(e,wk)=>Array.isArray(e.sets)?e.sets[wk-1]:e.sets;
 let extraF=false;
 const EXTRA_F=[X('dbbench','Bonus chest: flat DB bench',[3,3,3,2],'8–10','Optional third chest session. Right arm sets the reps. Dumbbells stop an inch above the chest. Skip it if the right shoulder is sore today.',{start:40,step:5,light:true})];
@@ -357,8 +463,9 @@ const blank=(date,code)=>({date,code,week,sets:{},weights:{},felt:{},swaps:{},pa
 const keyOf=(date,code)=>date+'_'+code;
 function active(l){return !!l&&(Object.values(l.sets||{}).some(a=>a&&a.some(Boolean))||Object.keys(l.weights||{}).length>0||l.pain!=null||l.morning!=null||(l.note||'').trim()!==''||Object.values(l.felt||{}).some(f=>f&&f.on))}
 function entries(){return Object.values(logs).filter(active).sort((a,b)=>a.date===b.date?(b.updated||0)-(a.updated||0):(a.date<b.date?1:-1))}
-function nextUp(){const last=entries().find(l=>ROTATION.includes(l.code));if(!last)return 'A';return ROTATION[(ROTATION.indexOf(last.code)+1)%ROTATION.length]}
-function pickSession(date){const today=entries().filter(l=>l.date===date);return today.length?today[0].code:nextUp()}
+const dayCode=d=>{const c=DAYS[new Date(d+'T12:00').getDay()];return ROTATION.includes(c)?c:null};
+function nextUp(){return dayCode(todayISO())||ROTATION[0]}
+function pickSession(date){const today=entries().filter(l=>l.date===date);return today.length?today[0].code:(dayCode(date)||ROTATION[0])}
 let selDate=todayISO(), lastSeenToday=selDate, selCode=pickSession(selDate);
 const cur=()=>logs[keyOf(selDate,selCode)]||blank(selDate,selCode);
 function ensure(){const k=keyOf(selDate,selCode);if(!logs[k])logs[k]=blank(selDate,selCode);return logs[k]}
@@ -377,13 +484,13 @@ const vidKey=e=>e.vid||e.k;
 function demoBtn(e){if(!VID[vidKey(e)])return '';const o=openDemos.has(e.k);
   return '<button class="pill demo" data-demo="'+e.k+'" aria-expanded="'+o+'">'+(o?'Hide demo':'Demo')+' '+ICON_PLAY+'</button>'}
 function demoBox(e){const v=VID[vidKey(e)];if(!v||!openDemos.has(e.k))return '';
-  return '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'?playsinline=1&rel=0" title="'+esc(v.t)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="vcap">'+esc(v.t)+' · '+esc(v.c)+'</p>'}
+  return '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'?playsinline=1&rel=0" title="'+esc(v.t)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="vcap">'+esc(v.t)+(v.c?' · '+esc(v.c):'')+'</p>'}
 
 /* ================= render: strip ================= */
 function renderStrip(){
   const nu=nextUp(); const recent=new Set(entries().filter(l=>daysBetween(l.date,todayISO())<7).map(l=>l.code));
-  $('#strip').innerHTML=SESSIONS.map(s=>'<button class="ses" data-ses="'+s.code+'" aria-pressed="'+(s.code===selCode)+'" aria-label="Session '+s.code+': '+esc(s.name)+(s.code===nu?', next up':'')+'">'+
-    (s.code===nu?'<span class="flag">Next</span>':'')+(recent.has(s.code)?'<span class="tick" title="Done in the last 7 days"></span>':'')+
+  $('#strip').innerHTML=SESSIONS.map(s=>'<button class="ses" data-ses="'+s.code+'" aria-pressed="'+(s.code===selCode)+'" aria-label="'+s.code+': '+esc(s.name)+(s.code===nu?(dayCode(todayISO())?', today':', next up'):'')+'">'+
+    (s.code===nu?'<span class="flag">'+(dayCode(todayISO())?'Today':'Next')+'</span>':'')+(recent.has(s.code)?'<span class="tick" title="Done in the last 7 days"></span>':'')+
     '<span class="c">'+s.code+'</span><span class="n">'+esc(s.short)+'</span></button>').join('');
 }
 
@@ -395,7 +502,7 @@ function renderHead(){
   let h='<div class="sess"><div class="daterow"><label class="datebtn"><span>'+(isToday?'Today · ':'')+esc(pretty(selDate))+'</span><span aria-hidden="true">▾</span><input type="date" id="datepick" value="'+selDate+'" max="'+todayISO()+'" aria-label="Change the date of this session"></label>'+
     (!isToday?'<span class="past">Logging a past day</span>':'')+'</div>';
   h+='<h1><span class="code">'+s.code+'</span> '+esc(s.name)+'</h1>';
-  h+='<div class="meta"><span class="chip">'+s.time+'</span><span class="chip load-'+s.load+'">Shoulder load: '+s.load+'</span><span class="chip">Week '+wk+' · '+W.rir+'</span></div>';
+  h+='<div class="meta"><span class="chip">'+s.time+'</span><span class="chip load-'+s.load+'">Shoulder load: '+s.load+'</span>'+(s.day?'<span class="chip">'+PLAN_WEEK+'</span>':'<span class="chip">Week '+wk+' · '+W.rir+'</span>')+'</div>';
   h+='<div class="progress" aria-hidden="true"><i id="prog" style="width:'+(t?Math.round(d/t*100):0)+'%"></i></div><p class="note num" id="progtxt">'+d+' of '+t+' sets done</p>';
   if(s.note)h+='<p class="note">'+esc(s.note)+'</p>';
   if(s.code!=='W')h+='<p class="note">Warm up first: 3 min easy incline walk.</p>';
@@ -407,9 +514,10 @@ function rowBody(e,l,s,nk){
   const wk=l.week||week,n=setsFor(e,wk),a=(l.sets[e.k]||[]),done=a.slice(0,n).filter(Boolean).length===n;
   const col=done&&!expanded.has(e.k), f=(l.felt||{})[e.k]||{}, w=(l.weights||{})[e.k]||'', prev=e.w?lastWeight(e.k,l):null, dec=pt[e.k]==='no';
   const sug=prev?prev.w:(e.start?String(e.start):null), st=e.step||5;
-  const fb=e.light&&e.w&&sug?String(Math.max(st,Math.round(parseFloat(sug)*0.8/st)*st)):null;
-  let h='<button class="rtop'+(done?' tog':'')+'" '+(done?'data-expand="'+e.k+'" aria-expanded="'+!col+'"':'tabindex="-1"')+'><span class="rname">'+(done?'<span class="ok">'+ICON_OK+'</span>':'')+'<span>'+(e.k===nk?'<span class="upnext">Up next</span>':'')+esc(e.n)+(col&&w?' <span class="num" style="color:var(--muted);font-weight:500">· '+esc(w)+' lb</span>':'')+(f.on?' <span class="fl">· felt it</span>':'')+'</span></span><span class="rx">'+n+' × '+esc(e.reps)+'</span></button>';
-  h+=dec?'<p class="decl">Declined by PT. Skip this one; a substitute is coming.</p>':'<p class="cue">'+esc(e.cue)+'</p>';
+  const fb=e.fb&&e.w?String(e.fb):e.light&&e.w&&sug?String(Math.max(st,Math.round(parseFloat(sug)*0.8/st)*st)):null;
+  let h='<button class="rtop'+(done?' tog':'')+'" '+(done?'data-expand="'+e.k+'" aria-expanded="'+!col+'"':'tabindex="-1"')+'><span class="rname">'+(done?'<span class="ok">'+ICON_OK+'</span>':'')+'<span>'+(e.k===nk?'<span class="upnext">Up next</span>':'')+(e.lab?'<span class="lab">'+esc(e.lab)+'</span>':'')+esc(e.n)+(col&&w?' <span class="num" style="color:var(--muted);font-weight:500">· '+esc(w)+' lb</span>':'')+(f.on?' <span class="fl">· felt it</span>':'')+'</span></span><span class="rx">'+n+' × '+esc(e.reps)+'</span></button>';
+  h+=dec?'<p class="decl">Declined by PT. Skip this one; a substitute is coming.</p>':(e.cue?'<p class="cue">'+esc(e.cue)+'</p>':'');
+  if(!dec&&SH[e.sh])h+='<div class="sh"><span class="label">Shoulder</span><ul>'+SH[e.sh].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
   if(e.orig)h+='<p class="altline">Swapped in for '+esc(NAMES[e.orig]||e.orig)+' today. <button class="linkbtn" data-unswap="'+e.orig+'">Undo</button></p>';
   else if(ALTS[e.k]&&ALT[ALTS[e.k]])h+='<p class="altline">If it bites: <b>'+esc(ALT[ALTS[e.k]].n)+'</b> <button class="linkbtn" data-swap="'+e.k+'">Swap for today</button></p>';
   h+='<div class="ctl"><div class="sets">';
@@ -424,7 +532,8 @@ function rowBody(e,l,s,nk){
 }
 function renderWorkout(){
   const s=sesBy(selCode),l=cur(),wk=l.week||week,nk=nextKey(l,s);
-  let h='<section class="block"><div class="bhead"><h2>Workout</h2><span class="label">Tap a box per set</span></div><div class="list">';
+  let h=s.day?'<section class="block"><details class="every"'+(lsGet('ssl-every',true)?' open':'')+'><summary><h2>Every lift</h2><span class="label">Shoulder rules</span></summary><div class="prose"><ul>'+EVERY.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details></section>':'';
+  h+='<section class="block"><div class="bhead"><h2>Workout</h2><span class="label">Tap a box per set</span></div><div class="list">';
   exFor(s,wk,l).forEach(e=>{const r=rowBody(e,l,s,nk);
     h+='<div class="row'+(r.done?' complete':'')+(r.col?' collapsed':'')+(e.k===nk?' next':'')+(r.dec?' declined':'')+'" id="row-'+e.k+'"><div class="rbody" id="rb-'+e.k+'">'+r.h+'</div><div class="vslot" id="vs-'+e.k+'">'+demoBox(e)+'</div></div>'});
   h+='</div></section>';
@@ -460,29 +569,19 @@ function renderToday(){renderHead();renderWorkout();renderCheck()}
 
 /* ================= render: plan ================= */
 function renderPlan(){
-  const W=WEEKS[week];
-  let h='<div class="sess"><span class="label">4-week return to the gym</span><h1>The plan</h1><p class="note">Six sessions A–F run back to back with no rest day; the app suggests the next one. Week 4 is the light week.</p></div>';
-  h+='<section class="block"><div class="bhead"><h2>Program week</h2><span class="label">'+W.rir+'</span></div><div class="weeks" role="group" aria-label="Program week">'+
-    [1,2,3,4].map(n=>'<button class="wk" data-week="'+n+'" aria-pressed="'+(n===week)+'"><b>'+n+'</b><span>'+WEEKS[n].rir+'</span></button>').join('')+'</div>'+
-    '<div class="prose" style="margin-top:8px"><ul><li><b>Back:</b> '+esc(W.back)+'</li><li><b>Arms:</b> '+esc(W.arms)+'</li><li><b>Legs:</b> '+esc(W.legs)+'</li><li>Add weight only when the top of the rep range was hit on every set, at the target reps-left, with clean next mornings two sessions in a row. On dumbbells, the right arm has to hit it.</li><li>Pressing never goes closer than 2 reps left this block (machine chest press excepted). Back, legs, pushdowns and hammer curls can go heavier.</li><li>Next morning: back to normal → progress. Up to 2 points worse and gone by midday → repeat the same weights. More than 2 points worse, lasting past a day, or night pain → flare: use the swaps, cut weight 30–50% and halve the sets for 2–3 days. Two flares in 2 weeks → go back a week.</li><li>Right-only sets: skip them for a rotation if the right shoulder is over 3/10 the next morning.</li><li>Right side leads (next 3–4 weeks): DB bench comes first on B, the right arm sets the reps on every dumbbell and one-arm move, and the left stops when the right stops. Push days start with a 5-minute shoulder-blade warm-up.</li></ul></div></section>';
-  h+='<section class="block"><div class="bhead"><h2>Third chest session</h2><span class="label">'+(extraF?'On':'Off')+'</span></div><div class="prose" style="display:grid;gap:10px"><p class="note">Adds 3 sets of flat DB bench at the start of day F. Keep it off during this heavier block: day F is the shoulder’s day off.</p><div class="toggle"><button class="tg" data-extra="off" aria-pressed="'+!extraF+'">Off</button><button class="tg" data-extra="on" aria-pressed="'+extraF+'">On</button></div></div></section>';
-  h+='<section class="block"><div class="bhead"><h2>Rules</h2></div><div class="prose"><ul>'+
-   '<li>Pain up to 3/10 during a set is OK if it settles within an hour and isn’t worse the next morning.</li>'+
-   '<li>Sharp pinch at the front of the shoulder, over 3/10, or worse next morning: drop that exercise back a step.</li>'+
-   '<li>Tingling or twitching comes back: stop the session and tell Elizabeth.</li>'+
-   '<li>Shoulder blades stay down and back on every pull and press. If your shoulder creeps toward your ear, the weight is too heavy.</li>'+
-   '<li>Chest is cleared: flat, incline and flys are all in. Shoulder pressing is the half-kneeling landmine only — no overhead press, lateral raises, upright rows or dips until she clears them.</li>'+
-   '<li>Shoulder flared? Do the next legs day instead and come back to it. Two flares in a week: drop the incline bench, landmine and EZ-bar curl, keep everything else.</li>'+
-   '<li>Lumbar towel roll in the car and at the desk.</li></ul></div></section>';
-  h+='<section class="block"><div class="bhead"><h2>Sessions</h2></div><div class="list tbl"><table><thead><tr><th></th><th>Session</th><th>Shoulder load</th></tr></thead><tbody>'+
-   SESSIONS.map(s=>'<tr><td class="n"><b>'+s.code+'</b></td><td>'+esc(s.name)+(s.optional?' (optional)':'')+'</td><td>'+s.load+'</td></tr>').join('')+'</tbody></table></div></section>';
-  h+='<section class="block"><div class="bhead"><h2>Off-limits until cleared</h2></div><div class="prose"><ul>'+
-   '<li>Upright rows, high rows, face pulls to face height.</li>'+
-   '<li>Overhead press (landmine excepted), lateral raises, lat pulldown, pull-ups and chin-ups, anything behind the neck.</li>'+
-   '<li>Shrugs, heavy farmer’s carries, heavy dumbbells hanging at your sides.</li><li>Dips.</li>'+
-   '<li>Incline curls and preacher curls.</li><li>Squats of any kind (hack, back, goblet) and heavy conventional deadlift.</li>'+
-   '<li>Assault bike and rower.</li></ul></div></section>';
-  {const rows=[];const seen=new Set();SESSIONS.forEach(s=>s.ex.forEach(e=>{if(seen.has(e.k))return;seen.add(e.k);rows.push({e,codes:SESSIONS.filter(x=>x.ex.some(y=>y.k===e.k)).map(x=>x.code).join('')})}));
+  const li=a=>a.map(x=>'<li>'+esc(x)+'</li>').join('');
+  let h='<div class="sess"><span class="label">'+PLAN_WEEK+'</span><h1>The plan</h1><p class="note">Monday to Saturday, Sunday off. The app opens on today’s session. Every day ends with a 15-minute incline walk. Weights marked as estimates are guesses, so log what you actually lift and the next plan uses it.</p></div>';
+  h+='<section class="block"><div class="bhead"><h2>Every lift</h2><span class="label">Shoulder rules</span></div><div class="prose"><ul>'+li(EVERY)+'</ul></div></section>';
+  h+='<section class="block"><div class="bhead"><h2>By exercise</h2></div><div class="prose"><ul>'+
+   '<li><b>Pressing:</b> Tuck your elbows to about 45°, not flared. Shoulder blades stay pinned to the bench; don’t let them roll forward at the top. Bench: lower to mid-chest under control, and stop just short of a deep bottom if it pinches. Use a low incline only, 15–30°. Push-up plus: push all the way through at the top. That’s your serratus work.</li>'+
+   '<li><b>Flys and pec deck:</b> Keep a soft bend in the elbows and stop when your hands are in line with your chest. Don’t stretch deep behind it. Go light and slow. These are for the asymmetry, not for heavy weight.</li>'+
+   '<li><b>Pulling:</b> Start every rep by pulling your shoulder blades down and back before your arms bend. Pulldowns: neutral grip, pull to the upper chest, never behind your neck, and no hard yank at the top. Rows: pull your elbow toward your hip without shrugging. Use the chest-supported row if your low back or neck is tired.</li>'+
+   '<li><b>Landmine press:</b> Kneel with your glutes squeezed and your ribs down. Press up and forward along the bar’s path. Don’t lean back or finish overhead.</li>'+
+   '<li><b>Lateral raises and reverse pec deck:</b> Stop at shoulder height. Lead with your elbows and keep your thumbs neutral or slightly up. Use light weight with no swinging. These build the traps your PT flagged.</li>'+
+   '<li><b>Arms:</b> Pushdowns: elbows pinned at your sides and shoulders down. No reverse-grip single-arm pushdowns. Curls: keep your shoulders back on incline curls, and don’t let the front of the shoulder roll forward.</li>'+
+   '<li><b>Legs:</b> On RDLs, hold the dumbbells with your shoulders packed and don’t let them hang and pull your shoulders forward. No squats, so nothing goes on your back.</li>'+
+   '</ul></div></section>';
+  {const rows=[];const seen=new Set();SESSIONS.forEach(s=>s.ex.forEach(e=>{if(seen.has(e.k))return;seen.add(e.k);rows.push({e,codes:SESSIONS.filter(x=>x.ex.some(y=>y.k===e.k)).map(x=>x.code).join(' ')})}));
    const nOk=rows.filter(r=>pt[r.e.k]==='ok').length,nNo=rows.filter(r=>pt[r.e.k]==='no').length;
    h+='<section class="block"><div class="bhead"><h2>PT review</h2><span class="label num">'+nOk+' ok · '+nNo+' declined · '+(rows.length-nOk-nNo)+' open</span></div>'+
     '<div class="prose" style="margin-bottom:8px;display:grid;gap:10px"><p class="note">Go through this with Elizabeth. Tap PT ✓ or PT ✕ on any exercise in a session, or here. Declined exercises grey out until they’re swapped.</p>'+
@@ -491,10 +590,9 @@ function renderPlan(){
     rows.map(r=>{const v=pt[r.e.k];return '<tr><td>'+esc(r.e.n)+'</td><td class="n">'+r.codes+'</td><td class="v"><button class="pill pt yes" data-pt="ok" data-k="'+r.e.k+'" aria-pressed="'+(v==='ok')+'">✓</button> <button class="pill pt no" data-pt="no" data-k="'+r.e.k+'" aria-pressed="'+(v==='no')+'">✕</button></td></tr>'}).join('')+
     '</tbody></table></div></section>'}
   h+='<section class="block"><div class="bhead"><h2>Ask Elizabeth</h2></div><div class="prose"><ul>'+
-   '<li>Chest and landmine are in — when can lateral raises and a neutral-grip DB overhead press come back?</li>'+
+   '<li>When can a neutral-grip DB overhead press come back?</li>'+
    '<li>My right side is much weaker pressing, including the triceps. With the October tingling, can you do a nerve screen (strength, reflexes, sensation, Spurling’s, nerve tension test) and measure both sides with the strength gauge?</li>'+
-   '<li>Is the kneeling cable lat pulldown OK, or does it count as a pulldown? (Swapped for the straight-arm pulldown until you say.)</li>'+
-   '<li>When can I add landmine press and a neutral-grip lat pulldown?</li><li>When can I go back to a straight-bar squat and heavier deadlifts?</li>'+
+   '<li>When can I go back to a straight-bar squat and heavier deadlifts?</li>'+
    '<li>Should prone Y raises be added yet?</li><li>What does she want to see before the all clear?</li></ul></div></section>';
   $('#view-plan').innerHTML=h;
 }
@@ -568,14 +666,14 @@ function importLog(file){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.ses){selCode=d.ses;expanded.clear();renderStrip();renderToday();window.scrollTo({top:0});return}
-  if(d.set){const l=ensure();const k=d.set,i=+d.i;const s=sesBy(selCode),e=s.ex.find(x=>x.k===k),n=setsFor(e,l.week||week);
+  if(d.set){const l=ensure();const k=d.set,i=+d.i;const s=sesBy(selCode),e=exFor(s,l.week||week,l).find(x=>x.k===k),n=setsFor(e,l.week||week);
     const a=(l.sets[k]||[]).slice();while(a.length<n)a.push(false);a[i]=!a[i];l.sets[k]=a;if(!l.updated)l.week=week;save(l);
     const doneNow=a.slice(0,n).filter(Boolean).length===n;if(!doneNow)expanded.delete(k);
     refreshRow(k);const nk=refreshNext();refreshProgress();renderStrip();renderLog();
     if(doneNow&&nk){const r=document.getElementById('row-'+nk);if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),250)}
     return}
   if(d.expand){const k=d.expand;if(expanded.has(k))expanded.delete(k);else expanded.add(k);refreshRow(k);return}
-  if(d.step){const k=d.k,inp=document.getElementById('wt-'+k),e=sesBy(selCode).ex.find(x=>x.k===k);
+  if(d.step){const k=d.k,inp=document.getElementById('wt-'+k),e=exFor(sesBy(selCode),cur().week||week,cur()).find(x=>x.k===k);
     let v=parseFloat(inp.value);if(isNaN(v))v=parseFloat(inp.placeholder)||0;v=Math.max(0,Math.round((v+(+d.step)*e.step)*10)/10);
     inp.value=v;setWeight(k,String(v));return}
   if(d.use){setWeight(d.use,d.v);refreshRow(d.use);return}
@@ -587,7 +685,7 @@ document.addEventListener('click',ev=>{
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Copied. Paste it to Claude for substitutes.')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Couldn’t copy')}ta.remove()});return}
   if(d.felt){const l=ensure();l.felt=l.felt||{};const f=l.felt[d.felt]||{on:false,where:[]};f.on=!f.on;l.felt[d.felt]=f;save(l);refreshRow(d.felt);renderLog();return}
   if(d.where){const l=ensure();const f=l.felt[d.where];const w=new Set(f.where||[]);w.has(d.x)?w.delete(d.x):w.add(d.x);f.where=WHERE.filter(x=>w.has(x));save(l);refreshRow(d.where);renderLog();return}
-  if(d.demo){const k=d.demo,e=sesBy(selCode).ex.find(x=>x.k===k);if(openDemos.has(k))openDemos.delete(k);else openDemos.add(k);
+  if(d.demo){const k=d.demo,e=exFor(sesBy(selCode),cur().week||week,cur()).find(x=>x.k===k);if(openDemos.has(k))openDemos.delete(k);else openDemos.add(k);
     const o=openDemos.has(k);b.setAttribute('aria-expanded',o);b.innerHTML=(o?'Hide demo':'Demo')+' '+ICON_PLAY;document.getElementById('vs-'+k).innerHTML=demoBox(e);return}
   if(d.pain!=null){const l=ensure();const v=+d.pain;l.pain=l.pain===v?null:v;save(l);renderCheck();renderStrip();renderLog();return}
   if(d.morning!=null){const l=ensure();const v=+d.morning;l.morning=l.morning===v?null:v;save(l);renderCheck();renderLog();return}
@@ -601,6 +699,7 @@ function setWeight(k,v){const l=ensure();v=(v||'').trim();if(v)l.weights[k]=v;el
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.wt!=null){setWeight(t.dataset.wt,t.value);return}
   if(t.dataset.note){const l=ensure();l.note=t.value;save(l);return}});
+document.addEventListener('toggle',ev=>{if(ev.target.classList&&ev.target.classList.contains('every'))lsSet('ssl-every',ev.target.open)},true);
 document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.wt!=null||t.dataset.note){renderLog();return}
   if(t.id==='datepick'&&t.value){selDate=t.value>todayISO()?todayISO():t.value;selCode=pickSession(selDate);expanded.clear();renderStrip();renderToday();return}
