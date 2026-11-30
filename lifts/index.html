@@ -579,8 +579,18 @@ function renderPlan(){
    '<li><b>Landmine press:</b> Kneel with your glutes squeezed and your ribs down. Press up and forward along the bar’s path. Don’t lean back or finish overhead.</li>'+
    '<li><b>Lateral raises and reverse pec deck:</b> Stop at shoulder height. Lead with your elbows and keep your thumbs neutral or slightly up. Use light weight with no swinging. These build the traps your PT flagged.</li>'+
    '<li><b>Arms:</b> Pushdowns: elbows pinned at your sides and shoulders down. No reverse-grip single-arm pushdowns. Curls: keep your shoulders back on incline curls, and don’t let the front of the shoulder roll forward.</li>'+
-   '<li><b>Legs:</b> On RDLs, hold the dumbbells with your shoulders packed and don’t let them hang and pull your shoulders forward. No squats, so nothing goes on your back.</li>'+
-   '</ul></div></section>';
+   '<li><b>Legs:</b> On RDLs, hold the dumbbells with your shoulders packed and don’t let them hang and pull your shoulders forward. No squats, so nothing goes on your back.</li></ul></div></section>';
+  h+='<section class="block"><div class="bhead"><h2>Rules</h2></div><div class="prose"><ul>'+
+   '<li>Pain up to 3/10 during a set is OK if it settles within an hour and isn’t worse the next morning.</li>'+
+   '<li>Sharp pinch at the front of the shoulder, over 3/10, or worse next morning: use the alternate or the fallback weight next time.</li>'+
+   '<li>Tingling or twitching comes back: stop the session and tell Elizabeth.</li>'+
+   '<li>Add weight only when you hit the top of the rep range on every set and the next morning is clean. On dumbbells and one-arm moves, the right arm has to hit it.</li>'+
+   '<li>Shoulder flared? Do the next legs day instead and come back to it.</li>'+
+   '<li>Lumbar towel roll in the car and at the desk.</li></ul></div></section>';
+  h+='<section class="block"><div class="bhead"><h2>Wednesday</h2></div><div class="prose"><p class="note" style="color:var(--ink)">Ask the spine specialist whether pressing volume or any neck positions need changing. Tell Claude what they say and the plan gets updated.</p></div></section>';
+  h+='<section class="block"><div class="bhead"><h2>Week</h2></div><div class="list tbl"><table><thead><tr><th>Day</th><th>Session</th><th>Shoulder load</th></tr></thead><tbody>'+
+   SESSIONS.map(s=>'<tr><td class="n"><b>'+s.code+'</b></td><td>'+esc(s.name)+'</td><td>'+s.load+'</td></tr>').join('')+'<tr><td class="n"><b>SUN</b></td><td>Off</td><td>None</td></tr></tbody></table></div></section>';
+  h+='<section class="block"><div class="bhead"><h2>Off-limits</h2></div><div class="prose"><ul>'+li(OFFLIMITS)+'</ul></div></section>';
   {const rows=[];const seen=new Set();SESSIONS.forEach(s=>s.ex.forEach(e=>{if(seen.has(e.k))return;seen.add(e.k);rows.push({e,codes:SESSIONS.filter(x=>x.ex.some(y=>y.k===e.k)).map(x=>x.code).join(' ')})}));
    const nOk=rows.filter(r=>pt[r.e.k]==='ok').length,nNo=rows.filter(r=>pt[r.e.k]==='no').length;
    h+='<section class="block"><div class="bhead"><h2>PT review</h2><span class="label num">'+nOk+' ok · '+nNo+' declined · '+(rows.length-nOk-nNo)+' open</span></div>'+
