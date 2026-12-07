@@ -279,8 +279,40 @@ const EXTRA = [
           "Stay there and breathe slowly."],
    note:null, extra:STOPX}
 ];
-const ALL = EX.concat(EXTRA);
-const FREQ = {asneeded:{label:"As needed", target:null}, daily:{label:"Daily", target:7, show:"7"}, "4-5":{label:"4–5× / week", target:4, show:"4–5"}, "3":{label:"3× / week", target:3, show:"3"}, "3-4":{label:"3–4× / week", target:3, show:"3–4"}, unset:{label:"Frequency not set", target:null}};
+const NECKX="<b>Not prescribed by Elizabeth or Dr. Ratusznik.</b> Move under your own power only, slowly and without pain. Stop if you get tingling into your hand, dizziness, or sharp pain.";
+const NECK = [
+  {id:"n-flex", yt:"neck flexion active range of motion sitting physical therapy", name:"Chin to chest", dose:"10 reps", freq:"ask", hold:0,
+   steps:["Sit tall with your shoulders relaxed and your eyes level.",
+          "Slowly lower your chin toward your chest as far as is comfortable. Take 2–3 seconds.",
+          "Come back up to looking straight ahead, and stop there.",
+          "Don't push with your hands."],
+   note:null, extra:NECKX+" <b>Don't carry on up into looking at the ceiling:</b> tipping your head back narrows the nerve openings on your right side."},
+  {id:"n-rot", ytid:"TWE4jZXtFcY", ytby:"Canadian Chiropractic Guideline Initiative", yt:"neck rotation sitting active range of motion", name:"Look right, look left", dose:"10 each way", freq:"ask", hold:0,
+   steps:["Sit tall with your chin gently tucked, not poking forward.",
+          "Turn your head to the left as far as is comfortable, then to the right. Take 2–3 seconds each way.",
+          "Keep your shoulders still and level. Don't let the right one rise."],
+   note:null, extra:NECKX},
+  {id:"n-side", ytid:"XCoIRA8U_Zs", ytby:"Canadian Chiropractic Guideline Initiative", yt:"neck side bending active range of motion sitting", name:"Ear to shoulder", dose:"10 each side", freq:"ask", hold:0,
+   steps:["Sit tall with your chin gently tucked and your nose pointing straight ahead.",
+          "Tilt your left ear toward your left shoulder, then your right ear toward your right shoulder. Take 2–3 seconds each way.",
+          "Keep both shoulders down. The ear goes to the shoulder, not the shoulder to the ear.",
+          "The video shows a hand helping the tilt. Leave the hand out: your orders are active movement only."],
+   note:null, extra:NECKX+" <b>Go gently to the right:</b> tilting right closes the narrowed nerve openings on that side. Stop that direction if it brings tingling into your thumb or index finger."},
+  {id:"n-arms", yt:"bilateral shoulder flexion active range of motion standing", name:"Both arms overhead", dose:"5 reps", freq:"ask", hold:0,
+   steps:["Stand or sit tall with your arms at your sides, thumbs pointing forward.",
+          "Raise both arms forward and up toward the ceiling, as high as is comfortable.",
+          "Lower them slowly. Keep your ribs down and your neck long."],
+   note:null, extra:NECKX+" <b>Shoulder rule:</b> stay below any pinch at the top or front of the right shoulder, and don't shrug to get higher."},
+  {id:"n-dnf", ytid:"1smVSuQiQx8", ytby:"OptimumCareProviders", yt:"deep neck flexor chin tuck head lift supine", name:"Deep neck muscles: small head lift", dose:"5 reps", freq:"ask", hold:0,
+   steps:["Lie on your back on the floor with your knees bent.",
+          "Look toward your toes with your eyes only.",
+          "Let your chin follow the gaze in a small nod, then lift your head about 2 inches off the floor. Any higher and the wrong muscles take over.",
+          "Lower slowly and let your head rest fully before the next one.",
+          "Keep your jaw relaxed and keep breathing. If the cords at the front of your neck stand out or your chin pokes forward, make the lift smaller."],
+   note:null, extra:NECKX+" <b>Ask Elizabeth to teach this one.</b> It is easy to do with the wrong muscles, and she can set the right starting level."}
+];
+const ALL = EX.concat(EXTRA, NECK);
+const FREQ = {asneeded:{label:"As needed", target:null}, daily:{label:"Daily", target:7, show:"7"}, "4-5":{label:"4–5× / week", target:4, show:"4–5"}, "3":{label:"3× / week", target:3, show:"3"}, "3-4":{label:"3–4× / week", target:3, show:"3–4"}, unset:{label:"Frequency not set", target:null}, ask:{label:"Ask Elizabeth how often", target:null}};
 
 const KEY="shoulder-hep-v4";
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
@@ -326,6 +358,10 @@ function render(){
   xh.innerHTML=`<h2>Extra: levator stretches</h2><p>For the tight muscle from your neck to the top of the shoulder blade. These are not part of Elizabeth's plan and don't count toward today's total. The demo videos are public YouTube clips, not hers. Show them to her before making them a habit.</p>`;
   list.appendChild(xh);
   EXTRA.forEach((ex,i)=>addCard(ex,"+"));
+  const nh=document.createElement("div");nh.className="xhead";
+  nh.innerHTML=`<h2>Neck routine: to review with Elizabeth</h2><p>Gentle neck movements and one deep-neck strengthening exercise, taken from a routine another person with a pinched neck nerve was given (2–3 times a day). It fits Dr. Ratusznik's order for active range of motion only, but nobody on your care team has prescribed it, so show it to Elizabeth before making it a habit. These don't count toward today's total. The demo videos are public YouTube clips, not hers.</p><p><b>No traction:</b> the original routine included a neck traction device. Dr. Ratusznik's orders say no manipulation or traction, so it is left out.</p>`;
+  list.appendChild(nh);
+  NECK.forEach((ex,i)=>addCard(ex,"N"));
   const n=EX.filter(e=>isDone(e.id)).length;
   document.getElementById("todayCount").textContent=`${n} / ${EX.length} done`;
   document.getElementById("todayBar").style.width=(n/EX.length*100)+"%";
@@ -403,7 +439,7 @@ document.getElementById("copySummary").addEventListener("click",()=>{
   const lines=["Shoulder HEP — last 14 days",""];
   last14().forEach(k=>{const d=state.done[k]||{};const names=EX.filter(e=>d[e.id]).map(e=>e.name.split(" (")[0]);
     const p=state.pain[k];const n=(state.notes[k]||"").trim();
-    if(names.length||p!=null||n)lines.push(`${k}: pain ${p!=null?p+"/10":"—"} · ${names.length}/${EX.length} done${EXTRA.filter(e=>d[e.id]).length?` · ${EXTRA.filter(e=>d[e.id]).length} extra levator stretch(es)`:""}${n?` · "${n}"`:""}`)});
+    if(names.length||p!=null||n)lines.push(`${k}: pain ${p!=null?p+"/10":"—"} · ${names.length}/${EX.length} done${EXTRA.filter(e=>d[e.id]).length?` · ${EXTRA.filter(e=>d[e.id]).length} extra levator stretch(es)`:""}${NECK.filter(e=>d[e.id]).length?` · ${NECK.filter(e=>d[e.id]).length}/${NECK.length} neck routine`:""}${n?` · "${n}"`:""}`)});
   if(lines.length===2)lines.push("No entries yet.");
   const txt=lines.join("\n"), msg=document.getElementById("copyMsg"), fb=document.getElementById("summaryFallback");
   const fallback=()=>{fb.hidden=false;fb.value=txt;fb.focus();fb.select();msg.textContent="Select and copy the text below."};
