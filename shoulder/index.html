@@ -311,6 +311,7 @@ const NECK = [
           "Keep your jaw relaxed and keep breathing. If the cords at the front of your neck stand out or your chin pokes forward, make the lift smaller."],
    note:null, extra:NECKX+" <b>Ask Elizabeth to teach this one.</b> It is easy to do with the wrong muscles, and she can set the right starting level."}
 ];
+const SHOW_EXTRA = false;
 const ALL = EX.concat(EXTRA, NECK);
 const FREQ = {asneeded:{label:"As needed", target:null}, daily:{label:"Daily", target:7, show:"7"}, "4-5":{label:"4–5× / week", target:4, show:"4–5"}, "3":{label:"3× / week", target:3, show:"3"}, "3-4":{label:"3–4× / week", target:3, show:"3–4"}, unset:{label:"Frequency not set", target:null}, ask:{label:"Ask Elizabeth how often", target:null}};
 
@@ -354,10 +355,13 @@ let timers={};
 function render(){
   list.innerHTML="";
   EX.forEach((ex,i)=>addCard(ex,i+1));
+  // Levator stretches are hidden for now (Blake, Dec 7). Set SHOW_EXTRA to true to bring them back.
+  if(SHOW_EXTRA){
   const xh=document.createElement("div");xh.className="xhead";
   xh.innerHTML=`<h2>Extra: levator stretches</h2><p>For the tight muscle from your neck to the top of the shoulder blade. These are not part of Elizabeth's plan and don't count toward today's total. The demo videos are public YouTube clips, not hers. Show them to her before making them a habit.</p>`;
   list.appendChild(xh);
   EXTRA.forEach((ex,i)=>addCard(ex,"+"));
+  }
   const nh=document.createElement("div");nh.className="xhead";
   nh.innerHTML=`<h2>Neck routine: to review with Elizabeth</h2><p>Gentle neck movements and one deep-neck strengthening exercise, taken from a routine another person with a pinched neck nerve was given (2–3 times a day). It fits Dr. Ratusznik's order for active range of motion only, but nobody on your care team has prescribed it, so show it to Elizabeth before making it a habit. These don't count toward today's total. The demo videos are public YouTube clips, not hers.</p><p><b>No traction:</b> the original routine included a neck traction device. Dr. Ratusznik's orders say no manipulation or traction, so it is left out.</p>`;
   list.appendChild(nh);
