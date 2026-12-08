@@ -352,14 +352,19 @@ const SH={
  pushdown:['Elbows pinned at your sides and shoulders down.','No reverse-grip single-arm pushdowns.'],
  curl:['Keep your shoulders back. Don’t let the front of the shoulder roll forward.'],
  inccurl:['Keep your shoulders back against the bench, and don’t let the front of the shoulder roll forward.'],
+ legpress:['Hold the handles lightly with your shoulders down. Don’t grip hard or shrug as you push.','Keep your head back on the pad and your neck relaxed. Breathe out as you press, and don’t strain.'],
+ legmachine:['Hold the side handles lightly with your shoulders relaxed. Don’t use your arms to pull yourself into the seat.'],
+ kick:['Lean forward with your free hand on the stack for support. Keep the working shoulder still and pinned back, and move only at the elbow.','Don’t let the shoulder roll forward at the end of the rep.'],
+ pronet:['Lift with the middle of your back, not your neck. Keep your chin tucked with your forehead toward the floor.','Thumbs up, and lift only to shoulder height. Stop if the front of the shoulder pinches.'],
+ walk:['Let your arms swing. Don’t hold the rails, because that hunches your shoulders up.'],
  hinge:['Arms crossed on your chest, shoulders relaxed. If you add a plate, hug it lightly. Don’t shrug.'],
  pullthru:['Arms stay straight and relaxed with your shoulders packed. The cable shouldn’t pull your shoulders forward or down.'],
  rdl:['Hold the dumbbells with your shoulders packed. Don’t let them hang and pull your shoulders forward.']
 };
 const OFFLIMITS=['Overhead pressing, overhead raises (Y raises) and anything that finishes with your arms above your head. The half-kneeling landmine press is the only shoulder press, and it goes up and forward, never straight overhead.','Upright rows and high rows.','Squats and hack squats, so nothing goes on your back.','Hip thrusts.','Anything behind the neck.'];
-const WALK=()=>X('walk','Incline walk',1,'15 min','Every day ends here.',{w:false});
+const WALK=()=>X('walk','Incline walk',1,'15 min','Every day ends here.',{w:false,sh:'walk'});
 const PUP=()=>X('pup','Warm-up: push-up plus',2,'12','Easy, not a work set.',{w:false,sh:'pup'});
-const PRONET=()=>X('pronet','Warm-up: prone T raise',2,'10','Easy. Mid-trap, not upper.',{step:1});
+const PRONET=()=>X('pronet','Warm-up: prone T raise',2,'10','Easy. Mid-trap, not upper.',{step:1,sh:'pronet'});
 // This week's plan: one session per weekday, Mon–Sat, Sunday off.
 const SESSIONS=[
  {code:'MON',day:1,short:'Chest back',name:'Chest + back',time:'75 min',load:'Moderate',note:'Supersets like your old day 1: do A1 then A2, and that’s one round. Warm-up is easy, about 5 minutes.',ex:[
@@ -375,11 +380,11 @@ const SESSIONS=[
   X('cablepressR','Finisher: right-only cable press',2,'15','Right arm only, light.',{start:20,vid:'cablepress',sh:'press'}),
   WALK()]},
  {code:'TUE',day:2,short:'Legs shldr',name:'Legs + shoulders',time:'70 min',load:'Light',ex:[
-  X('lpress','Leg press',4,'10','',{start:220,step:10}),
+  X('lpress','Leg press',4,'10','',{start:220,step:10,sh:'legpress'}),
   X('dbrdl','DB Romanian deadlift',3,'10','Estimated weight: log what you actually use.',{start:40,sh:'rdl'}),
   X('backext','45° back extension, glute focus',3,'12','Round the upper back slightly and squeeze your glutes to come up. Start with arms crossed; add a plate hugged to the chest when 12 feels easy.',{step:5,sh:'hinge'}),
-  X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70}),
-  X('legext','Leg extension',3,'12','',{start:80}),
+  X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70,sh:'legmachine'}),
+  X('legext','Leg extension',3,'12','',{start:80,sh:'legmachine'}),
   X('landmine','Half-kneeling landmine press',3,'10 / side','Right side first. Start with a 25 lb plate; the fallback is a 10 lb plate.',{start:25,fb:10,sh:'landmine'}),
   X('latraise','Cable lateral raise',3,'15 / side','Estimated weight. Right side first.',{start:10,step:2.5,sh:'raise'}),
   X('revpec','Reverse pec deck',3,'15','',{sh:'raise'}),
@@ -399,17 +404,17 @@ const SESSIONS=[
   X('incurl','Incline-bench DB curl',4,'10','Superset with A2.',{lab:'A1',start:30,fb:25,step:2.5,sh:'inccurl'}),
   X('rope','Rope pushdown',4,'12','Spread the rope at the bottom.',{lab:'A2',start:55,fb:45,sh:'pushdown'}),
   X('sacurl','Single-arm cable curl',3,'12 / side','Right first. Superset with B2.',{lab:'B1',step:2.5,sh:'curl'}),
-  X('cablekick','Single-arm cable kickback',3,'12 / side','Right first.',{lab:'B2',step:2.5}),
+  X('cablekick','Single-arm cable kickback',3,'12 / side','Right first.',{lab:'B2',step:2.5,sh:'kick'}),
   X('hammer','DB hammer curl',3,'10','Elbows pinned.',{start:30,step:2.5,sh:'curl'}),
   X('landmine','Half-kneeling landmine press',3,'10 / side','Right side first.',{start:25,fb:10,sh:'landmine'}),
   X('latraise','Cable lateral raise',3,'15 / side','Right side first. Same weight as Tuesday.',{start:10,step:2.5,sh:'raise'}),
   X('revpec','Reverse pec deck',3,'15','',{sh:'raise'}),
   WALK()]},
  {code:'FRI',day:5,short:'Legs arms',name:'Lighter legs + arms and shoulders',time:'65 min',load:'Light',ex:[
-  X('lpress','Leg press',3,'12','',{start:220,step:10}),
+  X('lpress','Leg press',3,'12','',{start:220,step:10,sh:'legpress'}),
   X('pullthrough','Cable pull-through',3,'12','Rope low between the legs. Hinge back, then squeeze your glutes to stand tall.',{start:50,step:5,sh:'pullthru'}),
-  X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70}),
-  X('legext','Leg extension',3,'12','',{start:80}),
+  X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70,sh:'legmachine'}),
+  X('legext','Leg extension',3,'12','',{start:80,sh:'legmachine'}),
   X('preacher','Machine preacher curl',3,'12','',{sh:'curl'}),
   X('rope','Rope pushdown',3,'12','',{start:55,sh:'pushdown'}),
   X('latraise','Cable lateral raise',3,'15 / side','Estimated weight. Right side first.',{start:10,step:2.5,sh:'raise'}),
@@ -530,7 +535,7 @@ function rowBody(e,l,s,nk){
   const fb=e.fb&&e.w?String(e.fb):e.light&&e.w&&sug?String(Math.max(st,Math.round(parseFloat(sug)*0.8/st)*st)):null;
   let h='<button class="rtop'+(done?' tog':'')+'" '+(done?'data-expand="'+e.k+'" aria-expanded="'+!col+'"':'tabindex="-1"')+'><span class="rname">'+(done?'<span class="ok">'+ICON_OK+'</span>':'')+'<span>'+(e.k===nk?'<span class="upnext">Up next</span>':'')+(e.lab?'<span class="lab">'+esc(e.lab)+'</span>':'')+esc(e.n)+(col&&w?' <span class="num" style="color:var(--muted);font-weight:500">· '+esc(w)+' lb</span>':'')+(f.on?' <span class="fl">· felt it</span>':'')+'</span></span><span class="rx">'+n+' × '+esc(e.reps)+'</span></button>';
   h+=dec?'<p class="decl">Declined by PT. Skip this one; a substitute is coming.</p>':(e.cue?'<p class="cue">'+esc(e.cue)+'</p>':'');
-  if(!dec&&SH[e.sh])h+='<div class="sh"><span class="label">Shoulder</span><ul>'+SH[e.sh].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+  if(!dec&&SH[e.sh])h+='<div class="sh"><span class="label">PT cues</span><ul>'+SH[e.sh].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
   if(e.orig)h+='<p class="altline">Swapped in for '+esc(NAMES[e.orig]||e.orig)+' today. <button class="linkbtn" data-unswap="'+e.orig+'">Undo</button></p>';
   else if(ALTS[e.k]&&ALT[ALTS[e.k]])h+='<p class="altline">If it bites: <b>'+esc(ALT[ALTS[e.k]].n)+'</b> <button class="linkbtn" data-swap="'+e.k+'">Swap for today</button></p>';
   h+='<div class="ctl"><div class="sets">';
