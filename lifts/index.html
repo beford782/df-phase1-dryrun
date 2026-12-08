@@ -327,7 +327,7 @@ const ALT={
 };
 const ALTS={bbbench:'chestpressA',incdb:'incmachine',lincbb:'incmachine',latraise:'sllat',landmine:'cablepress',dbbench:'floor',chestpress:'floor',hilofly:'pup',ezcurl:'hammer',cablecurl:'ropeham',facepull:'pronet',kneelpull:'sapd',inv:'mrow',barpushdown:'rope',csrow:'cablerow'};
 /* ---- shoulder reminders (from the Nov 30 PT/rehab notes) ---- */
-const PLAN_WEEK='Week of Nov 30';
+const PLAN_WEEK='Week of Dec 7';
 const EVERY=[
  'Before each set, set your shoulder blades back and down. Your right blade tends to drift out, so check it first.',
  'Keep your neck neutral and your upper traps relaxed, without shrugging.',
@@ -346,13 +346,15 @@ const SH={
  row:[BLADES,'Pull your elbow toward your hip without shrugging.','If your low back or neck is tired, use the chest-supported row instead.'],
  rowcs:[BLADES,'Pull your elbow toward your hip without shrugging.'],
  landmine:['Kneel with your glutes squeezed and your ribs down.','Press up and forward along the bar’s path. Don’t lean back or finish overhead.'],
+ facepull:['Rope to the lower chest or sternum with elbows below shoulder height. Don’t pull up to the face or finish with arms overhead.','Light, smooth reps. Stop if the top or front of the shoulder pinches.'],
+ er:['Towel under the elbow and the elbow stays glued to your side.','Turn only as far as is comfortable, slow both ways. This is rotator cuff work, so keep it light.'],
  raise:['Stop at shoulder height. Lead with your elbows and keep your thumbs neutral or slightly up.','Use light weight with no swinging. These build the traps your PT flagged.'],
  pushdown:['Elbows pinned at your sides and shoulders down.','No reverse-grip single-arm pushdowns.'],
  curl:['Keep your shoulders back. Don’t let the front of the shoulder roll forward.'],
  inccurl:['Keep your shoulders back against the bench, and don’t let the front of the shoulder roll forward.'],
  rdl:['Hold the dumbbells with your shoulders packed. Don’t let them hang and pull your shoulders forward.']
 };
-const OFFLIMITS=['Overhead pressing. The half-kneeling landmine press is the only shoulder press.','Upright rows and high rows.','Squats and hack squats, so nothing goes on your back.','Anything behind the neck.'];
+const OFFLIMITS=['Overhead pressing, overhead raises (Y raises) and anything that finishes with your arms above your head. The half-kneeling landmine press is the only shoulder press, and it goes up and forward, never straight overhead.','Upright rows and high rows.','Squats and hack squats, so nothing goes on your back.','Anything behind the neck.'];
 const WALK=()=>X('walk','Incline walk',1,'15 min','Every day ends here.',{w:false});
 const PUP=()=>X('pup','Warm-up: push-up plus',2,'12','Easy, not a work set.',{w:false,sh:'pup'});
 const PRONET=()=>X('pronet','Warm-up: prone T raise',2,'10','Easy. Mid-trap, not upper.',{step:1});
@@ -370,7 +372,7 @@ const SESSIONS=[
   X('cablerow','Seated cable row, neutral grip',3,'10','Pull to the lower ribs.',{lab:'D',start:65,sh:'row'}),
   X('cablepressR','Finisher: right-only cable press',2,'15','Right arm only, light.',{start:20,vid:'cablepress',sh:'press'}),
   WALK()]},
- {code:'TUE',day:2,short:'Legs shldr',name:'Legs + shoulders',time:'65 min',load:'Light',ex:[
+ {code:'TUE',day:2,short:'Legs shldr',name:'Legs + shoulders',time:'70 min',load:'Light',ex:[
   X('lpress','Leg press',4,'10','',{start:220,step:10}),
   X('dbrdl','DB Romanian deadlift',3,'10','Estimated weight: log what you actually use.',{start:40,sh:'rdl'}),
   X('thrust','Hip thrust',3,'10','Hands only steady the bar.',{start:135,step:10}),
@@ -379,26 +381,29 @@ const SESSIONS=[
   X('landmine','Half-kneeling landmine press',3,'10 / side','Right side first. Start with a 25 lb plate; the fallback is a 10 lb plate.',{start:25,fb:10,sh:'landmine'}),
   X('latraise','Cable lateral raise',3,'15 / side','Estimated weight. Right side first.',{start:10,step:2.5,sh:'raise'}),
   X('revpec','Reverse pec deck',3,'15','',{sh:'raise'}),
+  X('sler','Side-lying DB external rotation',2,'15 / side','Right side first. Very light, start at 5 lb.',{start:5,step:1,sh:'er'}),
   WALK()]},
- {code:'WED',day:3,short:'Back chest',name:'Back + some chest',time:'65 min',load:'Moderate',ex:[
+ {code:'WED',day:3,short:'Back chest',name:'Back + some chest',time:'70 min',load:'Moderate',ex:[
   X('mrow','Chest-supported row machine',4,'10','Chest stays on the pad.',{sh:'rowcs'}),
   X('sacr','Single-arm cable row',3,'12 / side','Right side first.',{start:35,sh:'row'}),
   X('latpd','Neutral-grip lat pulldown',3,'10','',{sh:'pulldown'}),
   X('sapd','Straight-arm cable pulldown',3,'12','Blade drops into the back pocket.',{sh:'pull'}),
+  X('facepull','Face pull to lower chest',3,'15','Rope to the sternum, elbows below the shoulders. Never fewer than 12 reps.',{start:30,step:2.5,light:true,sh:'facepull'}),
   X('chestpress','Machine chest press',3,'10','Fallback is about 20% lighter.',{light:true,step:10,sh:'press'}),
   X('cablepressR','Right-only cable press',2,'15','Right arm only, light.',{start:20,vid:'cablepress',sh:'press'}),
   X('hammer','DB hammer curl',3,'10','Elbows pinned.',{start:30,step:2.5,sh:'curl'}),
   WALK()]},
- {code:'THU',day:4,short:'Arms shldr',name:'Arms + some shoulders',time:'60 min',load:'Light',ex:[
+ {code:'THU',day:4,short:'Arms shldr',name:'Arms + some shoulders',time:'65 min',load:'Light',ex:[
   X('incurl','Incline-bench DB curl',4,'10','Superset with A2.',{lab:'A1',start:30,fb:25,step:2.5,sh:'inccurl'}),
   X('rope','Rope pushdown',4,'12','Spread the rope at the bottom.',{lab:'A2',start:55,fb:45,sh:'pushdown'}),
   X('sacurl','Single-arm cable curl',3,'12 / side','Right first. Superset with B2.',{lab:'B1',step:2.5,sh:'curl'}),
   X('cablekick','Single-arm cable kickback',3,'12 / side','Right first.',{lab:'B2',step:2.5}),
   X('hammer','DB hammer curl',3,'10','Elbows pinned.',{start:30,step:2.5,sh:'curl'}),
   X('landmine','Half-kneeling landmine press',3,'10 / side','Right side first.',{start:25,fb:10,sh:'landmine'}),
+  X('latraise','Cable lateral raise',3,'15 / side','Right side first. Same weight as Tuesday.',{start:10,step:2.5,sh:'raise'}),
   X('revpec','Reverse pec deck',3,'15','',{sh:'raise'}),
   WALK()]},
- {code:'FRI',day:5,short:'Legs arms',name:'Lighter legs + arms and shoulders',time:'60 min',load:'Light',ex:[
+ {code:'FRI',day:5,short:'Legs arms',name:'Lighter legs + arms and shoulders',time:'65 min',load:'Light',ex:[
   X('lpress','Leg press',3,'12','',{start:220,step:10}),
   X('thrust','Hip thrust',3,'10','Hands only steady the bar.',{start:135,step:10}),
   X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70}),
@@ -406,6 +411,8 @@ const SESSIONS=[
   X('preacher','Machine preacher curl',3,'12','',{sh:'curl'}),
   X('rope','Rope pushdown',3,'12','',{start:55,sh:'pushdown'}),
   X('latraise','Cable lateral raise',3,'15 / side','Estimated weight. Right side first.',{start:10,step:2.5,sh:'raise'}),
+  X('revpec','Reverse pec deck',2,'15','',{sh:'raise'}),
+  X('sler','Side-lying DB external rotation',2,'15 / side','Right side first. Very light.',{start:5,step:1,sh:'er'}),
   WALK()]},
  {code:'SAT',day:6,short:'Chest',name:'Chest',time:'60 min',load:'Moderate',ex:[
   PUP(),PRONET(),
