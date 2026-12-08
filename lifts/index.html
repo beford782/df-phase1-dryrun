@@ -442,7 +442,11 @@ const sesBy=c=>SESSIONS.find(s=>s.code===c)||LEGACY.find(s=>s.code===c)||{code:c
 const setsFor=(e,wk)=>Array.isArray(e.sets)?e.sets[wk-1]:e.sets;
 let extraF=false;
 const EXTRA_F=[X('dbbench','Bonus chest: flat DB bench',[3,3,3,2],'8–10','Optional third chest session. Right arm sets the reps. Dumbbells stop an inch above the chest. Skip it if the right shoulder is sore today.',{start:40,step:5,light:true})];
-const exFor=(s,wk,l)=>((s.code==='F'&&extraF)?EXTRA_F.concat(s.ex):s.ex).filter(e=>setsFor(e,wk)>0).map(e=>{const sw=l&&l.swaps&&l.swaps[e.k];if(!sw||!ALT[sw])return e;const a=Object.assign({},ALT[sw]);a.sets=e.sets;a.orig=e.k;return a});
+// Exercises dropped from the weekday plan. A saved log that recorded one still shows it, so its sets and weights aren't lost.
+const RETIRED=[X('thrust','Hip thrust (retired)',3,'10','No longer in the plan.',{step:10})];
+const exForBase=(s,wk,l)=>((s.code==='F'&&extraF)?EXTRA_F.concat(s.ex):s.ex).filter(e=>setsFor(e,wk)>0).map(e=>{const sw=l&&l.swaps&&l.swaps[e.k];if(!sw||!ALT[sw])return e;const a=Object.assign({},ALT[sw]);a.sets=e.sets;a.orig=e.k;return a});
+const exFor=(s,wk,l)=>{const ex=exForBase(s,wk,l);if(!l)return ex;const have=new Set(ex.map(e=>e.k));
+  return ex.concat(RETIRED.filter(e=>!have.has(e.k)&&(((l.sets||{})[e.k]||[]).some(Boolean)||parseFloat((l.weights||{})[e.k])>0)))};
 
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
