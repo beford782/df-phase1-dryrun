@@ -352,9 +352,11 @@ const SH={
  pushdown:['Elbows pinned at your sides and shoulders down.','No reverse-grip single-arm pushdowns.'],
  curl:['Keep your shoulders back. Don’t let the front of the shoulder roll forward.'],
  inccurl:['Keep your shoulders back against the bench, and don’t let the front of the shoulder roll forward.'],
+ hinge:['Arms crossed on your chest, shoulders relaxed. If you add a plate, hug it lightly. Don’t shrug.'],
+ pullthru:['Arms stay straight and relaxed with your shoulders packed. The cable shouldn’t pull your shoulders forward or down.'],
  rdl:['Hold the dumbbells with your shoulders packed. Don’t let them hang and pull your shoulders forward.']
 };
-const OFFLIMITS=['Overhead pressing, overhead raises (Y raises) and anything that finishes with your arms above your head. The half-kneeling landmine press is the only shoulder press, and it goes up and forward, never straight overhead.','Upright rows and high rows.','Squats and hack squats, so nothing goes on your back.','Anything behind the neck.'];
+const OFFLIMITS=['Overhead pressing, overhead raises (Y raises) and anything that finishes with your arms above your head. The half-kneeling landmine press is the only shoulder press, and it goes up and forward, never straight overhead.','Upright rows and high rows.','Squats and hack squats, so nothing goes on your back.','Hip thrusts.','Anything behind the neck.'];
 const WALK=()=>X('walk','Incline walk',1,'15 min','Every day ends here.',{w:false});
 const PUP=()=>X('pup','Warm-up: push-up plus',2,'12','Easy, not a work set.',{w:false,sh:'pup'});
 const PRONET=()=>X('pronet','Warm-up: prone T raise',2,'10','Easy. Mid-trap, not upper.',{step:1});
@@ -375,7 +377,7 @@ const SESSIONS=[
  {code:'TUE',day:2,short:'Legs shldr',name:'Legs + shoulders',time:'70 min',load:'Light',ex:[
   X('lpress','Leg press',4,'10','',{start:220,step:10}),
   X('dbrdl','DB Romanian deadlift',3,'10','Estimated weight: log what you actually use.',{start:40,sh:'rdl'}),
-  X('thrust','Hip thrust',3,'10','Hands only steady the bar.',{start:135,step:10}),
+  X('backext','45° back extension, glute focus',3,'12','Round the upper back slightly and squeeze your glutes to come up. Start with arms crossed; add a plate hugged to the chest when 12 feels easy.',{step:5,sh:'hinge'}),
   X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70}),
   X('legext','Leg extension',3,'12','',{start:80}),
   X('landmine','Half-kneeling landmine press',3,'10 / side','Right side first. Start with a 25 lb plate; the fallback is a 10 lb plate.',{start:25,fb:10,sh:'landmine'}),
@@ -405,7 +407,7 @@ const SESSIONS=[
   WALK()]},
  {code:'FRI',day:5,short:'Legs arms',name:'Lighter legs + arms and shoulders',time:'65 min',load:'Light',ex:[
   X('lpress','Leg press',3,'12','',{start:220,step:10}),
-  X('thrust','Hip thrust',3,'10','Hands only steady the bar.',{start:135,step:10}),
+  X('pullthrough','Cable pull-through',3,'12','Rope low between the legs. Hinge back, then squeeze your glutes to stand tall.',{start:50,step:5,sh:'pullthru'}),
   X('slcurl','Seated leg curl',3,'12','Slow lower.',{start:70}),
   X('legext','Leg extension',3,'12','',{start:80}),
   X('preacher','Machine preacher curl',3,'12','',{sh:'curl'}),
